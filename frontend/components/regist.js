@@ -18,8 +18,7 @@ async function regist(event) {
     if (response.status === 400) {
         document.querySelector("#RegistInfo").innerHTML =
             `<div class="alert alert-danger pt-2" role="alert">
-        Your username or name must be 4-100 characters long, your password must be 6-30 characters long, 
-        contain letters and numbers, and must not contain spaces, special characters, or emojis.</div>`;
+        Username and name must be 4–100 characters long, password must be 6–30 characters long.</div>`;
         return;
     }
 

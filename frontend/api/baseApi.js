@@ -18,7 +18,7 @@ export default class BaseApi {
     }
 
     async update(id, data) {
-        return await ApiClient.update(`${this.url}${id}/`, data);
+        return await ApiClient.patch(`${this.url}${id}/`, data);
     }
 
     async delete(id) {

@@ -39,6 +39,7 @@
                     <div>
                         <h2 class="h5 mb-3">Comments</h2>
                         <div id="ListComments"></div>
+                        <div id="GetAllComments" class="text-center mt-3"></div>
 
                         <form id="CommentForm" class="mt-4">
                             <div class="mb-3">
@@ -80,35 +81,39 @@
             let page = 1;
             const urlParams = new URLSearchParams(window.location.search);
 
-            const resBook = await BookApi.get(urlParams.get("id"));
-            if (resBook.status != 200) {
-                window.location.href = "/";
-            }
-            renderBookView(resBook.data);
-
-            (async function getComments() {
+            async function getComments() {
                 const res = await CommentApi.search({
                     page: page,
                     book: urlParams.get("id"),
                 });
-                if (res.status != 200) {
-                    window.location.href = "/";
+                if (res.status !== 200) {
+                    location.assign("/");
+                    return;
                 }
                 renderComments(res.data.results);
 
                 if (res.data.next != null) {
-                    document.getElementById("GetAllComments").innerHTML =
-                        `<button type="button" id="loadMoreBtn" class="btn btn-outline-dark btn-sm">
+                    const container = document.getElementById("GetAllComments");
+                    container.innerHTML = `<button type="button" id="loadMoreBtn" class="btn btn-outline-dark btn-sm">
                         Show more comments
                     </button>`;
                     document
                         .getElementById("loadMoreBtn")
-                        .addEventListener("click", (event) => {
+                        .addEventListener("click", () => {
                             page++;
+                            container.innerHTML = "";
                             getComments();
                         });
                 }
-            })();
+            }
+
+            const resBook = await BookApi.get(urlParams.get("id"));
+            if (resBook.status !== 200) {
+                location.assign("/");
+            } else {
+                renderBookView(resBook.data);
+                getComments();
+            }
         </script>
     </body>
 </html>

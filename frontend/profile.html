@@ -58,7 +58,7 @@
             </div>
         </div>
         <script type="module">
-            import UserApi from "./api/userApi";
+            import UserApi from "./api/userApi.js";
             import BookApi from "./api/bookApi.js";
             import FavoritesApi from "./api/favoritesApi.js";
             import { renderProfile } from "./components/profile.js";
@@ -85,7 +85,7 @@
                     user_id: user.data.id,
                     page: pageUploaded,
                 });
-                if (res.status != 200) {
+                if (res.status !== 200) {
                     return;
                 }
                 renderCards("UploadedGrid", res.data.results);
@@ -97,8 +97,11 @@
                     </button>`;
                     document
                         .getElementById("loadMoreUploaded")
-                        .addEventListener("click", (event) => {
+                        .addEventListener("click", () => {
                             pageUploaded++;
+                            document.getElementById(
+                                "GetAllUploaded"
+                            ).innerHTML = "";
                             getUploaded();
                         });
                 }
@@ -107,7 +110,7 @@
             (async function getFavorites() {
                 const res = await FavoritesApi.search({
                     user: user.data.id,
-                    page: pageUploaded,
+                    page: pageFavorites,
                 });
                 if (res.status != 200) {
                     return;
@@ -120,14 +123,16 @@
                 );
 
                 if (res.data.next != null) {
-                    document.getElementById("loadMoreFavorites").innerHTML =
-                        `<button type="button" id="loadMoreFavorites" class="btn btn-outline-dark btn-sm">
+                    const container =
+                        document.getElementById("GetAllFavorites");
+                    container.innerHTML = `<button type="button" id="loadMoreFavorites" class="btn btn-outline-dark btn-sm">
                         Get more cards
                     </button>`;
                     document
                         .getElementById("loadMoreFavorites")
-                        .addEventListener("click", (event) => {
+                        .addEventListener("click", () => {
                             pageFavorites++;
+                            container.innerHTML = "";
                             getFavorites();
                         });
                 }

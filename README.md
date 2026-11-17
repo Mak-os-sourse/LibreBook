@@ -10,16 +10,12 @@
     <img src="https://img.shields.io/github/stars/Mak-os-sourse/Librebook">
 </p>
 
-<p align="center">
-    <img width="1920" height="1047" alt="изображение" src="https://github.com/user-attachments/assets/33f9d099-9251-4bc2-b35d-a8ce80cf0142" />
-</p>
-
 ## Stack
 
 **Backend**
 * Django
 * Django REST Framework
-* drf-yasg / drf-spectacular (Swagger)
+* drf-spectacular (Swagger)
 * PyJWT
 
 **Frontend**
@@ -37,16 +33,49 @@
 
 ## Installation and launch
 
-First, clone the repository:
-* `git clone https://github.com/your-username/Librebook.git`
+Clone the repository and create the environment file:
 
-Copy the environment file and adjust the values if needed:
-* `cp settings.env.example settings.env`
+```bash
+cp settings.env.example settings.env
+```
 
-Now you can build and run the containers:
-* `docker-compose up -d --build`
+Fill in `settings.env`. For Docker Compose use `DB_HOST=postgres` and set the
+same password in `.env`:
 
-The application will be available on the port configured for Nginx in `docker-compose.yml`.
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Apply migrations and create an administrator:
+
+```bash
+docker compose exec web uv run backend/manage.py migrate
+docker compose exec web uv run backend/manage.py createsuperuser
+```
+
+The application is available at `http://localhost/`.
+
+## Tests
+
+Backend tests use SQLite and do not touch the PostgreSQL database:
+
+```bash
+.venv/bin/python backend/manage.py test user book favorites comment \
+  --settings=librebook.test_settings
+```
+
+Checks and frontend build:
+
+```bash
+.venv/bin/python backend/manage.py check --settings=librebook.test_settings
+npm ci
+npm run build
+npx eslint frontend
+npx prettier --check frontend
+```
+
+For a local run without PostgreSQL, set `USE_SQLITE=1` before `manage.py`.
 
 ## Structure
 ```
@@ -83,6 +112,6 @@ The application will be available on the port configured for Nginx in `docker-co
 ├───eslint.config.js
 ├───jsconfig.json
 ├───Makefile
-├───settings.env
+├───settings.env.example
 └───LICENSE
 ```

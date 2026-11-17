@@ -1,12 +1,19 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.db import models
+
 
 class User(AbstractUser):
-    name: str = models.CharField()
-    email: str = models.EmailField(unique=True)
-    create_at: int = models.DateTimeField(auto_now=True)
-    
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    create_at = models.DateTimeField(auto_now_add=True)
+
     last_login = None
     first_name = None
     last_name = None
     date_joined = None
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return self.username

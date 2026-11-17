@@ -12,6 +12,7 @@ backend/staticfiles
 media
 node_modules
 add_fake_books.py
+settings.env
 settings.env.example
 
 # C extensions

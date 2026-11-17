@@ -15,28 +15,54 @@ ApiClient.interceptors.request.use((config) => {
     return config;
 });
 
+async function refreshAccessToken() {
+    try {
+        const response = await axios.post("api/user/update-token", undefined, {
+            withCredentials: true,
+            validateStatus: (status) => status < 500,
+        });
+        if (response.status !== 200) {
+            return false;
+        }
+        localStorage.setItem("token", response.data.access_token);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 ApiClient.interceptors.response.use(
-    async (config) => {
+    async (response) => {
+        const { config } = response;
+        const hasToken = localStorage.getItem("token") !== null;
+        const isAuthRequest = /user\/(login|regist|update-token)/.test(
+            config.url ?? ""
+        );
+
         if (
-            config.status == 403 &&
-            config.config.headers.Authorization != undefined
+            !isAuthRequest &&
+            hasToken &&
+            response.status === 401 &&
+            !config._retry
         ) {
-            let response = await ApiClient.post("user/update-token");
-            if (response.status != 200) {
+            config._retry = true;
+            const refreshed = await refreshAccessToken();
+
+            if (!refreshed) {
                 localStorage.removeItem("token");
-                config.config.headers.delete("Authorization");
-                return ApiClient(config.config);
+                return response;
             }
 
-            localStorage.setItem("token", response.data.access_token);
-            return ApiClient(config.config);
+            config.headers.set(
+                "Authorization",
+                `Bearer ${localStorage.getItem("token")}`
+            );
+            return ApiClient(config);
         }
 
-        return config;
+        return response;
     },
-    (error) => {
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
 export default ApiClient;
