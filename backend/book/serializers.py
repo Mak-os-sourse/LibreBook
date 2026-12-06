@@ -14,6 +14,13 @@ class BookSerializers(serializers.ModelSerializer):
     class Meta:
         model = Book
         fields = "__all__"
+        extra_kwargs = {
+            "description": {
+                "required": False,
+                "allow_null": True,
+                "allow_blank": True,
+            },
+        }
         
 class UploadFile(serializers.Serializer):
     book_id: int = serializers.IntegerField()

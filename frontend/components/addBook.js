@@ -15,6 +15,13 @@ async function addBook(event) {
         description: data.get("description"),
         author: data.get("author"),
     });
+    if (book.status !== 201) {
+        document.querySelector("#AddBookInfo").innerHTML =
+            `<div class="alert alert-danger pt-2" role="alert">
+        Could not create the book. Check the title, author and description.</div>`;
+        return;
+    }
+
     const responseDocument = await BookApi.updateDocument(
         book.data.id,
         data.get("document")

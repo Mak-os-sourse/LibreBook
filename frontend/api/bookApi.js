@@ -20,7 +20,6 @@ class BookApi extends BaseApi {
     }
 
     async updateDocument(bookId, document) {
-        ApiClient.post;
         return await ApiClient.post(
             `${this.url}update-document`,
             {

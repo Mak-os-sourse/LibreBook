@@ -11,3 +11,10 @@ class Book(models.Model):
     photo = models.ImageField(upload_to="books", null=True)
     document = models.FileField(upload_to="books", null=True)
     count_favorites: int = models.IntegerField(default=0)
+
+    def delete(self, *args, **kwargs):
+        if self.photo:
+            self.photo.delete(save=False)
+        if self.document:
+            self.document.delete(save=False)
+        return super().delete(*args, **kwargs)

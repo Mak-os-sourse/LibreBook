@@ -1,4 +1,5 @@
 import CommentApi from "../api/commentApi.js";
+import escapeHtml from "../utils/escapeHtml.js";
 
 /**
  * @param {object} book
@@ -6,13 +7,20 @@ import CommentApi from "../api/commentApi.js";
  */
 function renderBookView(book) {
     document.querySelector("#BookImage").src =
-        book.photo ?? "assets/no-image.png";
+        book.photo ?? "/assets/no-image.png";
     document.querySelector("#BookTitle").textContent = book.name;
     document.querySelector("#AuthorName").textContent = book.author;
     document.querySelector("#PublishedBy").textContent = book.user.username;
-    document.querySelector("#PublishedBy").href = `/profile?id=${book.user.id}`;
+    document.querySelector("#PublishedBy").href =
+        `/profile?id=${encodeURIComponent(book.user.id)}`;
     document.querySelector("#Description").textContent = book.description;
-    document.querySelector("#Download").href = book.document;
+
+    const download = document.querySelector("#Download");
+    if (book.document) {
+        download.href = book.document;
+    } else {
+        download.classList.add("d-none");
+    }
 }
 
 /**
@@ -26,11 +34,11 @@ function renderComment(element, item, position) {
         position,
         `<div class="bg-light border rounded-3 p-3 mb-3">
             <div class="d-flex justify-content-between">
-                <a class="fw-semibold link-dark" href="/profile?id=${item.user.id}">${item.user.username}</a>
-                <span class="text-muted small">${item.create_at}</span>
+                <a class="fw-semibold link-dark" href="/profile?id=${encodeURIComponent(item.user.id)}">${escapeHtml(item.user.username)}</a>
+                <span class="text-muted small">${escapeHtml(item.create_at)}</span>
             </div>
             <p class="mb-0">
-                ${item.content}
+                ${escapeHtml(item.content)}
             </p>
         </div>`
     );

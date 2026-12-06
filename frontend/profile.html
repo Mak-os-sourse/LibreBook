@@ -107,7 +107,7 @@
             (async function getFavorites() {
                 const res = await FavoritesApi.search({
                     user: user.data.id,
-                    page: pageUploaded,
+                    page: pageFavorites,
                 });
                 if (res.status != 200) {
                     return;
@@ -120,7 +120,7 @@
                 );
 
                 if (res.data.next != null) {
-                    document.getElementById("loadMoreFavorites").innerHTML =
+                    document.getElementById("GetAllFavorites").innerHTML =
                         `<button type="button" id="loadMoreFavorites" class="btn btn-outline-dark btn-sm">
                         Get more cards
                     </button>`;

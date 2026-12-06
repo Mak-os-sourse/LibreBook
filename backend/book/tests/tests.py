@@ -1,4 +1,5 @@
 import tempfile
+from pathlib import Path
 from rest_framework.test import APIClient
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -16,7 +17,7 @@ class BookTestCase(TestCase):
         book = add_book()
         client.force_authenticate(book.user)
         
-        file = open("src/book/tests/test.jpeg", "rb")
+        file = open(Path(__file__).parent / "test.jpeg", "rb")
         content = {"file": file, "book_id": book.id}
         
         res = client.post(reverse("update-book-image"), content, format="multipart")

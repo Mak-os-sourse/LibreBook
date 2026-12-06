@@ -21,7 +21,7 @@ class CommentMixin(
     filter_backends = [filters.SearchFilter, DjangoFilterBackend, filters.OrderingFilter]
     ordering_fields = "__all__"
     filterset_fields = "__all__"
-    search_fields = "__all__"
+    search_fields = ["content"]
     
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

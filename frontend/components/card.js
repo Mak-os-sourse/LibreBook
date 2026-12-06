@@ -1,26 +1,33 @@
 import FavoritesApi from "../api/favoritesApi.js";
+import escapeHtml from "../utils/escapeHtml.js";
 
 /**
  * @param {HTMLElement} parent
  * @param {object} data
  */
 function appendCard(parent, data) {
+    const photo = data.photo || "/assets/no-image.png";
+    const favoriteId = data.favorite_id ?? "null";
+    const documentLink = data.document
+        ? `<a href="${escapeHtml(data.document)}" class="btn btn-dark btn-sm">Download</a>`
+        : '<span class="btn btn-secondary btn-sm disabled">Download</span>';
+
     parent.insertAdjacentHTML(
         "beforeend",
         `
         <div class="col mb-3">
             <div class="card h-100" style="max-width: 320px">
-            <img src="${data.photo != null ? data.photo : "/assets/no-image.png"}" class="card-img-top" alt="Book Image" height="320px">
+            <img src="${escapeHtml(photo)}" class="card-img-top" alt="Book Image" height="320px">
             <div class="card-body">
-                <h5><a class="card-title text-decoration-none" href="/book?id=${data.id}">${data.name}</a></h5>
-                <h6 class="card-text">${data.author}</h6>
-                <a class="card-text link-dark text-decoration-none" href="/profile?id=${data.user.id}">${data.user.username}</a>
+                <h5><a class="card-title text-decoration-none" href="/book?id=${encodeURIComponent(data.id)}">${escapeHtml(data.name)}</a></h5>
+                <h6 class="card-text">${escapeHtml(data.author)}</h6>
+                <a class="card-text link-dark text-decoration-none" href="/profile?id=${encodeURIComponent(data.user.id)}">${escapeHtml(data.user.username)}</a>
             </div>
             <div class="card-footer d-flex justify-content-between bg-light">
-                <a href="${data.document}" class="btn btn-dark btn-sm">Download</a>
+                ${documentLink}
                 <button class="btn btn-outline-secondary btn-sm" id="Like-${data.id}">
-                    <i class="${data.favorite_id ? "bi bi-heart-fill" : "bi bi-heart"}" 
-                    id="Heart-${data.id}" data-id="${data.favorite_id}">
+                    <i class="${favoriteId === "null" ? "bi bi-heart" : "bi bi-heart-fill"}"
+                    id="Heart-${data.id}" data-id="${escapeHtml(favoriteId)}">
                     </i> ${data.count_favorites}
                 </button>
             </div>

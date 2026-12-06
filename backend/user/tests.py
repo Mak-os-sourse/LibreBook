@@ -46,11 +46,10 @@ class UserTestCase(TestCase):
     
     def test_update_token(self):
         user = add_user()
-        access, _ = token.create_tokens(id=user.id, username=user.username, email=user.email)
+        _, refresh = token.create_tokens(id=user.id, username=user.username, email=user.email)
+        client.cookies["token"] = refresh
         
-        res = client.post(reverse("update-token"),
-            HTTP_AUTHORIZATION=f"Bearer {access}",
-        )
+        res = client.post(reverse("update-token"))
         
         
         result = res.json()

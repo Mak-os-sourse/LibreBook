@@ -25,20 +25,21 @@ class FavoritesMixin(
     filter_backends = [filters.SearchFilter, DjangoFilterBackend, filters.OrderingFilter]
     ordering_fields = "__all__"
     filterset_fields = "__all__"
-    search_fields = "__all__"
     
     def perform_create(self, serializer: FavoritesSerializers):
         try:
-            serializer.save(user=self.request.user)
-            book: Book = serializer.validated_data["book"]
-            book.count_favorites = F("count_favorites") + 1
-            book.save()
+            favorite = serializer.save(user=self.request.user)
         except IntegrityError as e:
             raise ValidationError(str(e))
+
+        Book.objects.filter(pk=favorite.book_id).update(
+            count_favorites=F("count_favorites") + 1
+        )
+        favorite.book.refresh_from_db(fields=["count_favorites"])
     
     def perform_destroy(self, instance: FavoritesSerializers):
-        book: Book = instance.book
-        if book.count_favorites != 0:
-            book.count_favorites = F("count_favorites") - 1
-            book.save()
-        return super().perform_destroy(instance)
+        book_id = instance.book_id
+        super().perform_destroy(instance)
+        Book.objects.filter(pk=book_id, count_favorites__gt=0).update(
+            count_favorites=F("count_favorites") - 1
+        )

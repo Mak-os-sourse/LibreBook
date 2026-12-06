@@ -26,7 +26,8 @@ def update_document(request: Request):
     data.is_valid(raise_exception=True)
 
     file: File = data.validated_data["file"]
-    file_data = file.read()
+    file_data = file.read(2048)
+    file.seek(0)
     suffix = Path(file.name).suffix
     
     mime = magic.from_buffer(file_data, mime=True)
@@ -35,6 +36,10 @@ def update_document(request: Request):
     
     try:
         book = Book.objects.get(id=data.validated_data["book_id"])
+        if book.user_id != request.user.id and not request.user.is_staff:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        if book.document:
+            book.document.delete(save=False)
         book.document.save(f"book-document-{book.pk}{suffix}", file)
         return Response({"success": True})
     except Book.DoesNotExist:
@@ -49,15 +54,20 @@ def update_image(request: Request):
     data.is_valid(raise_exception=True)
 
     file: File = data.validated_data["file"]
-    file_data = file.read()
+    file_data = file.read(2048)
+    file.seek(0)
     suffix = Path(file.name).suffix
     
     mime = magic.from_buffer(file_data, mime=True)
-    if mime not in ["image/jpeg", "image/png", "image/webp", "image/svg"]:
+    if mime not in ["image/jpeg", "image/png", "image/webp"]:
         return Response(status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
     
     try:
         book = Book.objects.get(id=data.validated_data["book_id"])
+        if book.user_id != request.user.id and not request.user.is_staff:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        if book.photo:
+            book.photo.delete(save=False)
         book.photo.save(f"book-image-{book.pk}{suffix}", file)
         return Response({"success": True})
     except Book.DoesNotExist:
